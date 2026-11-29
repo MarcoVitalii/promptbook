@@ -43,7 +43,7 @@ La pagina è impaginata allo stesso modo ovunque: colonne fisse, un solo caratte
 
 Una tavola si vede sulla pagina a fronte della pagina di copione in cui cade la sua riga. La riga è un segno come un cue, da solo: `{BOARD Atto 1 ingresso}`. Sposta la riga e la tavola è accanto a un'altra pagina; riscrivi la scena intorno e resta tra le stesse due battute.
 
-Il disegno è conservato sotto il nome della tavola. I modelli (il palco vuoto, il palco con i mobili del secondo atto) non sono nel copione, quindi nessuna riscrittura li tocca. Una tavola disegnata su un modello mostra il modello com'è *adesso*: sposta il divano nel modello e si è spostato in ogni schema che lo usa.
+Il disegno è conservato sotto il nome della tavola, quindi una tavola la cui riga viene tagliata non va persa: il disegno aspetta sotto quel nome, e il riquadro del nome di «+ Tavola» la elenca sotto «Tavole eliminate» finché il nome non viene usato di nuovo. Il nome è la tavola, ed è anche per questo che due tavole non possono avere lo stesso nome. I modelli (il palco vuoto, il palco con i mobili del secondo atto) non sono nel copione, quindi nessuna riscrittura li tocca. Una tavola disegnata su un modello mostra il modello com'è *adesso*: sposta il divano nel modello e si è spostato in ogni schema che lo usa.
 
 ## I tempi: sono ricordati per le parole
 

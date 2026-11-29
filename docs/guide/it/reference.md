@@ -124,13 +124,11 @@ In Spettacolo:
 
 | Voce | Fa | Guida |
 |---|---|---|
-| Modifica tutto il testo… | Il testo intero, con i segni dei cue | [Accogliere una riscrittura](how-to/04-take-in-a-rewrite.md) |
 | Impostazioni… | Titolo, carta, lingua, reparti, intensità dei modelli, griglia delle tavole, i tempi dello spettacolo | |
-| Modelli… | Gli sfondi su cui si disegnano le tavole | |
+| Modelli… | Gli sfondi su cui si disegnano le tavole; da Scrivi passa a Prova | |
 | Cronologia… | Revisioni, varianti, pagine bloccate, modifiche | [Segnare un momento](how-to/05-mark-a-moment.md) |
 | Invia agli attori… | Il file per gli attori | [Inviare agli attori](how-to/09-send-to-the-cast.md) |
-| Esporta backup, Importa backup… | Lo spettacolo come un solo `.promptbook.json`, senza cronologia | [Spostare e salvare in copia](how-to/12-move-and-back-up.md) |
-| Guida ai pulsanti, Scorciatoie da tastiera | Aiuto | [Orientarsi](how-to/02-find-your-way.md) |
+| Importa backup… | Apre uno spettacolo conservato come un solo `.promptbook.json` da una versione precedente, senza cronologia | |
 | Salva come file spettacolo…, Apri file spettacolo…, Chiudi spettacolo | Il file spettacolo | [Spostare e salvare in copia](how-to/12-move-and-back-up.md) |
 
 ## Rivedi
@@ -184,6 +182,7 @@ Altri file che lo strumento scrive:
 | Testo a margine, descrizione | Il testo breve sull'etichetta; quello lungo nella lista cue |
 | Reparto | Per chi è un cue: luci, audio. Anche i tipi di nota: da fare, attori. |
 | Tavola | Un disegno o una pianta sulla pagina a fronte |
+| Tavola eliminata | Una tavola la cui riga è stata tolta. Il disegno resta sotto il suo nome: il riquadro del nome di «+ Tavola» la elenca, per riportarne il disegno o per fare una tavola nuova con quel nome |
 | Modello | Uno sfondo su cui si disegnano le tavole |
 | Revisione | Tutto lo spettacolo in un momento con un nome |
 | Variante | Un ramo dello spettacolo con revisioni sue |

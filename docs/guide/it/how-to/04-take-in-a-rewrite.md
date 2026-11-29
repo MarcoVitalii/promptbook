@@ -26,9 +26,9 @@ Per spostare una battuta, trascina la maniglia nel suo margine sinistro fino al 
 
 Dai all'autore il testo che ha i segni, e riprendilo.
 
-1. **☰** → **Modifica tutto il testo…**. Seleziona tutto, copia. Mandalo all'autore come file di testo.
+1. Premi **Scrivi** (W). Nel riquadro seleziona tutto (Ctrl+A), copia. Mandalo all'autore come file di testo.
 2. Digli una cosa sola: *i pezzi tra graffe sono cue; lasciali dopo la loro parola, e se tagli la parola, lascia le graffe dov'erano.* Le righe tra `%%` sono testo tagliato messo da parte.
-3. Quando torna: **☰** → **Modifica tutto il testo…**, seleziona tutto, incolla il testo nuovo sopra il vecchio, **Salva**.
+3. Quando torna: **Scrivi**, seleziona tutto nel riquadro, incolla il testo nuovo sopra il vecchio.
 
 Tutta la modifica è un solo passo di Annulla.
 
@@ -48,7 +48,7 @@ Poi chiedi all'autore di lavorare, la prossima volta, sul testo dello spettacolo
 
 ## Dopo, ogni volta
 
-1. **Apri Rivedi** (R).
+1. **Apri Rivedi** (V, in Scrivi).
    - **Inchiostro da controllare**: battute le cui parole sono cambiate sotto la tua scrittura. Tocca ogni **!**: **L'inchiostro va bene** o **Cancella l'inchiostro del blocco**.
    - **Inchiostro di testo rimosso**: note su battute che non ci sono più. Eliminale, o lasciale: se il testo torna, tornano anche loro.
    - **Fine senza cue da chiudere**, **Righe non riconosciute**, **Non nell'elenco dei personaggi**: i soliti segni di un cue cancellato per sbaglio, di una riga spezzata, o di un personaggio nuovo.

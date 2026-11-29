@@ -45,9 +45,9 @@ Three properties of the method to keep in mind when reading a green result:
 | `unit/cast` | 15 | CST-1, CST-2, CST-5, CST-6 |
 | `unit/show` | 95 | SHW-2, SHW-5, SHW-6, SHW-9 to SHW-14, SHW-19 to SHW-24, SHW-32 to SHW-36, SHW-38, SHW-41, SHW-42 |
 | `rehearse` | 29 | SHW-38 to SHW-40, SHW-42, SHW-45 to SHW-47 |
-| `phases` | 44 | SHW-43 to SHW-48, UI-8, UI-14, TXT-8, INP-7, INP-12 |
+| `phases` | 57 | SHW-43 to SHW-48, UI-8, UI-14, UI-15, TXT-8, TXT-9, BRD-25, INP-7, INP-12 |
 | `portable` | 19 | STO-28 to STO-30 |
-| `parse-undo` | 10 | TXT-2, TXT-5 to TXT-7, TXT-10, BRD-3 |
+| `parse-undo` | 10 | TXT-2, TXT-5 to TXT-7, TXT-9, TXT-10, BRD-3 |
 | `interact` | 33 | CUE-1 to CUE-3, CUE-24, CUE-35, CUE-38, INK-1, INK-2, INK-6, INK-7, BRD-1 to BRD-3, TXT-8, UI-1, UI-2 |
 | `misc` | 41 | INK-2, INK-3, INK-5, INK-8, INP-5 to INP-7, CUE-6, UI-3, PAG-4, STO-2, STO-8, STO-21, STO-22, STO-26 |
 | `palm` | 4 | INP-2, INP-3 |
@@ -59,6 +59,7 @@ Three properties of the method to keep in mind when reading a green result:
 | `notes-todos` | 39 | TXT-22 to TXT-27, CUE-21 to CUE-24, CUE-35, CUE-36, CUE-40, INK-9, PAG-11 |
 | `templates` | 51 | BRD-14 to BRD-28, PAG-11, PAG-12, STO-8, STO-13, STO-27 |
 | `boards` | 82 | BRD-5, BRD-7 to BRD-13, BRD-26, BRD-28, BRD-30, UI-6, UI-12, STO-13 |
+| `board-names` | 34 | BRD-5, BRD-28 to BRD-32 |
 | `cue-move` | 75 | CUE-25 to CUE-34, CUE-43, INP-8 to INP-10, TXT-28 |
 | `block-move` | 34 | TXT-28 to TXT-31 |
 | `shortcuts` | 61 | UI-9 to UI-14, CUE-7, CUE-42, SHW-30, SHW-48 |

@@ -57,7 +57,7 @@ Each row has the number, the margin text, the act and scene, the page and the wo
 
 ## Check before you hand them out
 
-1. **Review** (R): "Ends with no cue to close" and "Unknown departments" should be empty.
+1. **Review** (V, in Write): "Ends with no cue to close" and "Unknown departments" should be empty.
 2. **Cue list:** look for numbers in bold (used twice) and for ↕.
 3. Switch **Cues** off and on (C): a quick way to see whether a page that should be busy is.
 

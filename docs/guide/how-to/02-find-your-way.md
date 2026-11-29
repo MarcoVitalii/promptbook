@@ -9,7 +9,7 @@ Press **Guide** in the bottom right corner, or H. Every button on screen gets a 
 ## The screen
 
 - **The spread.** The script page on the left: names, text, and the cue margin on the right of it. The facing page on the right holds the boards for that page.
-- **The top bar**, left to right: Menu; pens, Eraser, Finger; Undo, Redo; the act and scene list; Find; the three view switches (Boards, Cues, Ink); Review, Cue list, Print, Show.
+- **The top bar**, left to right: Menu; the name of the show; the three phases (Write, Rehearse, Show). Then what the phase needs. In Write: Syntax, the act and scene list, Find, Review, Cue list, Print. In Rehearse: pens, Eraser, Finger; Undo, Redo; the act and scene list; Find; the view switches (Boards, Cues, Ink, Timing); Cue list, Print.
 - **The corner**, bottom right: night mode, zoom, Guide, the key list.
 - **Beside the title:** whether the show is saved.
 
@@ -22,7 +22,7 @@ Press **Guide** in the bottom right corner, or H. Every button on screen gets a 
 | The next or previous page | Page Down, Page Up |
 | The top or the end | Home, End |
 | A particular cue | **Cue list** (L), then press its row |
-| Something the tool is unsure about | **Review** (R), then press the entry |
+| Something the tool is unsure about | **Review** (V, in Write), then press the entry |
 
 The browser's own find (Ctrl+F in other pages) would miss most of the script, because only the pages near the screen are drawn. That is why the tool has its own, on the same key.
 

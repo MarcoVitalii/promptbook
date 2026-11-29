@@ -42,7 +42,7 @@ A show file can live in a folder that Dropbox, OneDrive or similar keeps in step
 The author does not need the tool.
 
 - **To read:** print "Script pages only" to PDF, or send a cast file.
-- **To edit:** **☰** → **Edit whole script…**, copy everything, send it as a text file. How to take it back: [Take in a rewrite](04-take-in-a-rewrite.md).
+- **To edit:** in **Write**, select all in the box, copy, send it as a text file. How to take it back: [Take in a rewrite](04-take-in-a-rewrite.md).
 
 The script is also inside the zip, as `script.md`: any zip tool can take it out and any text editor can read it.
 

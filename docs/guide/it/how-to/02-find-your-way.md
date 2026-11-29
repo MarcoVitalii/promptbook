@@ -9,7 +9,7 @@ Premi **Guida** nell'angolo in basso a destra, o H. Ogni pulsante sullo schermo 
 ## Lo schermo
 
 - **Le due pagine.** A sinistra la pagina del copione: nomi, testo, e alla sua destra il margine dei cue. La pagina a fronte, a destra, contiene le tavole di quella pagina.
-- **La barra in alto**, da sinistra a destra: Menu; penne, Gomma, Dito; Annulla, Ripeti; l'elenco di atti e scene; Cerca; i tre interruttori di vista (Tavole, Cue, Tratti); Rivedi, Lista cue, Stampa, Spettacolo.
+- **La barra in alto**, da sinistra a destra: Menu; il nome dello spettacolo; le tre fasi (Scrivi, Prova, Spettacolo). Poi ciò che serve alla fase. In Scrivi: Sintassi, l'elenco di atti e scene, Cerca, Rivedi, Lista cue, Stampa. In Prova: penne, Gomma, Dito; Annulla, Ripeti; l'elenco di atti e scene; Cerca; gli interruttori di vista (Tavole, Cue, Tratti, Tempi); Lista cue, Stampa.
 - **L'angolo**, in basso a destra: modalità notte, zoom, Guida, l'elenco dei tasti.
 - **Accanto al titolo:** se lo spettacolo è salvato.
 
@@ -22,7 +22,7 @@ Premi **Guida** nell'angolo in basso a destra, o H. Ogni pulsante sullo schermo 
 | La pagina successiva o precedente | Pag giù, Pag su |
 | L'inizio o la fine | Home, Fine |
 | Un cue preciso | **Lista cue** (L), poi premi la sua riga |
-| Qualcosa di cui lo strumento non è sicuro | **Rivedi** (R), poi premi la voce |
+| Qualcosa di cui lo strumento non è sicuro | **Rivedi** (V, in Scrivi), poi premi la voce |
 
 Il cerca del browser (Ctrl+F nelle altre pagine) perderebbe gran parte del copione, perché vengono disegnate solo le pagine vicine allo schermo. Per questo lo strumento ha il suo, sullo stesso tasto.
 

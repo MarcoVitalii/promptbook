@@ -1,5 +1,34 @@
 # Changelog
 
+## r1.14 — not yet released
+
+A tidier Menu: each thing has one way in.
+
+### Fixed
+
+- **A pasted script could be lost.** "Start from pasted text" opened a paste box on top of Write, and the Write box behind it stayed empty: the first thing typed there put the empty text back over the pasted one. "Edit whole script…" did the same to its changes in Write. Both boxes are gone: "Start from pasted text" now opens **Write** on an empty box, with **Syntax** beside it, and the whole text is edited in Write only.
+- **In Write, a change made outside the box could be lost.** With the cursor out of the box (Esc), undo or a pasted image changed the script but not the box, and the next words typed put the old text back. The box now follows every change, and the board of a pasted image goes after the speech the cursor was in.
+- **"Templates…" from Write showed nothing.** The Templates view opened behind the text. It now goes to Rehearse first.
+
+### Board names
+
+- **A name in use is said, not swapped.** In the name box of "+ Board" and of a rename, a name another board already has says **Taken: on page n** and greys the button. Before, "+ Board" silently gave the board "Board n" instead, and a rename did nothing.
+- **Names like the one you type are listed**, with their page, as you type, without regard to capitals or accents: "sala" shows "Sala A · 3".
+- **The names of deleted boards can be used again.** A deleted board's drawing is kept under its name, so the name used to stay blocked. The name box now lists them under **Deleted boards**. Pick one and either **Bring back its drawing**, or press **Add board** for a new board under that name (the old drawing is replaced when the show is saved; undo brings it back while the show is open). This works in a show file closed and opened again too. A rename onto a deleted name keeps the deleted drawing under the old name.
+- A board you add and undo, and the old name of a board you rename, are not listed. A name left by a rename made in an earlier release may be, with the drawing as it was then.
+- "Board n", the name offered by default, is never the name of a deleted board.
+
+### Taken out
+
+- **"Edit whole script…"** in the Menu. Press **Write** (W): it is the same text, in the same kind of box.
+- **"Export backup"**, in the Menu and in the banner of a show kept in the browser. A show file now opens in every browser, and keeps the history a backup lost. Use **Save as show file…** (or **Download show file**). **Import backup…** stays, so a backup made by an earlier release still opens.
+- **"Guide to the buttons"** and **"Keyboard shortcuts"** in the Menu. They are in the bottom right corner, **Guide** and **?**, and on H and ?.
+- The **"Templates…"** button in Settings. It is in the Menu.
+
+**How it was checked.** Every check in headless Chromium, and by hand in Brave with a pen. Not yet tried by hand: a finger, and Firefox, Safari, a tablet or a phone.
+
+**Compatibility.** Nothing in the show file changes shape. A rename now takes the old name's file out of `boards/`; before, it left a copy. A backup file from any earlier release opens with "Import backup…" as before.
+
 ## r1.13 — 2026-11-27
 
 The book now follows the work: writing the script, rehearsing it, calling the show. One switch at the top, next to the name of the show, says which of the three it is for: **Write**, **Rehearse** or **Show** (W, R, S). And a show file now opens in any browser, not only in Chrome and Edge.

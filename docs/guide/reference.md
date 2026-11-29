@@ -124,13 +124,11 @@ In Show:
 
 | Entry | Does | Guide |
 |---|---|---|
-| Edit whole script… | The full text in a box, from Rehearse; in Write the full text is the phase itself | [Take in a rewrite](how-to/04-take-in-a-rewrite.md) |
 | Settings… | Title, paper, language, departments, template strength, board grid, the times of the show | |
-| Templates… | The backgrounds boards are drawn on | |
+| Templates… | The backgrounds boards are drawn on; from Write it goes to Rehearse | |
 | History… | Revisions, variants, locked pages, changes | [Mark a moment](how-to/05-mark-a-moment.md) |
 | Send to cast… | The file for the actors | [Send to the cast](how-to/09-send-to-the-cast.md) |
-| Export backup, Import backup… | The show as one `.promptbook.json`, without history | [Move and back up](how-to/12-move-and-back-up.md) |
-| Guide to the buttons, Keyboard shortcuts | Help | [Find your way](how-to/02-find-your-way.md) |
+| Import backup… | Opens a show kept as one `.promptbook.json` by an earlier release, without history | |
 | Save as show file…, Open show file…, Close show | The show file | [Move and back up](how-to/12-move-and-back-up.md) |
 
 ## Review
@@ -184,6 +182,7 @@ Other files the tool writes:
 | Margin text, description | The short text on the tag; the long one in the cue list |
 | Department | Who a cue is for: lights, sound. Also the kinds of note: to do, cast. |
 | Board | A drawing or plan on the facing page |
+| Deleted board | A board whose line was taken out. Its drawing is kept under its name: the name box of "+ Board" lists it, to bring the drawing back or to start a new board under that name |
 | Template | A background that boards are drawn on |
 | Revision | The whole show at a named moment |
 | Variant | A line of the show with revisions of its own |

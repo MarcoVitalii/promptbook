@@ -104,6 +104,7 @@ These are the words that have caused, or can cause, a misreading. Always use the
 | flag | — | The red "!" beside a block whose text changed under its ink. Also "ink to check". | — | INK-7 |
 | orphaned ink | — | Ink whose block is gone. Kept, listed in Review, re-attached when the same text is back. | `orphans` | INK-8 |
 | board | tavola | An image with an ink layer, for blocking. Placed by a `{BOARD name}` token on its own line. | `boards/<name>.json` | BRD-1, BRD-2 |
+| deleted board | tavola eliminata | A board whose `{BOARD}` token is gone and whose drawing (ink, image or base) is kept under its name, in memory or as a file left in `boards/`. Its name is free again. | `boardsGone`, `boardKept`, `S.store.left` | BRD-5, BRD-32 |
 | board figure | — | A board as drawn: button row, drawing, name. | — | BRD-9 |
 | facing page | pagina a fronte | The right page: the boards whose tokens fall on the script page beside it. | — | PAG-2 |
 | grid | griglia | The light grey grid on boards and templates. Display only. | `boardGrid` | BRD-11 |
@@ -138,7 +139,7 @@ These are the words that have caused, or can cause, a misreading. Always use the
 | missing, unreadable | — | A part that is not there stays silent; a part that is there and cannot be read is said, and kept. Never use one word for the other. | `damaged/` | STO-18 to STO-20 |
 | draft | — | The copy of a show the browser keeps when it is not on disk. | `promptbook:draft` | STO-8, STO-26 |
 | download (of a show file) | scaricare | How a show file is saved where the browser cannot write into it: the whole file, handed to the browser's downloads. | `downloadZip`, `store.unsent` | STO-29, STO-30 |
-| backup | backup | The whole show as one file, for moving it without a show file. | `.promptbook.json` | STO-8 |
+| backup | backup | The whole show as one JSON file, as earlier releases exported it; opened with "Import backup…". The draft has the same shape. | `.promptbook.json` | STO-8 |
 | settings | — | Of the show: travel with it and with every revision. Of the browser (view settings): stay with the machine. | `config.json`; `promptbook:view` | UI-3, UI-8 |
 | release mark | — | Which release saved a show last and which is the oldest that opens it without loss. | `release.made`, `release.needs`, `READABLE_FROM` | STO-15 |
 | history | cronologia | The revisions and variants of a show: a git repository inside the show file. | `.git/` | HIS-1 |
@@ -192,7 +193,7 @@ These are the words that have caused, or can cause, a misreading. Always use the
 | Rehearse | Prova | The phase of the rehearsals: the workbench; with **Timing** on, the line in it, and marks teach times. | `S.phase === 'rehearse'`, body class `reh` | SHW-45 |
 | Timing | Tempi | The toggle of Rehearse that brings the line, the panel, the map and the times on the page. Say "Timing", not "Time it". | `S.view.timing`, `lineSync` | SHW-45 |
 | completion | — | The list Write offers under the cursor: characters, departments with their next number, open cues. | `writeOffer` | TXT-32 |
-| show mode, Show | Spettacolo | The phase for calling the show: the book read only, the line, the calls; nothing learned. | `S.phase === 'show'`, `showOn`, `showOff` | SHW-1, SHW-2, SHW-46 |
+| show mode, Show | Spettacolo | The phase for calling the show: the book read only, the line, the calls; nothing learned. | `S.phase === 'show'`, `setPhase('show')` | SHW-1, SHW-2, SHW-46 |
 | running line | riga | The mark of where the show is. A clock, not a listener. | `showNow` | SHW-5 |
 | place | — | Where the line is: a count of words from the top. | `showP` | SHW-6 |
 | block time | — | How long a block takes: its words at the pace of the show until it is **timed**, then the time measured. | `show.times` | SHW-19 |

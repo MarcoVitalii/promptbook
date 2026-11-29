@@ -57,7 +57,7 @@ Ogni riga ha il numero, il testo a margine, atto e scena, la pagina e le parole 
 
 ## Controllare prima di distribuirli
 
-1. **Rivedi** (R): «Fine senza cue da chiudere» e «Reparti sconosciuti» devono essere vuoti.
+1. **Rivedi** (V, in Scrivi): «Fine senza cue da chiudere» e «Reparti sconosciuti» devono essere vuoti.
 2. **Lista cue:** cerca i numeri in grassetto (usati due volte) e i ↕.
 3. Spegni e riaccendi **Cue** (C): un modo rapido per vedere se una pagina che dovrebbe essere piena lo è.
 

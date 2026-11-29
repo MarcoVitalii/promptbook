@@ -9,13 +9,13 @@ Hai il copione come file di Word o di testo e lo vuoi in un copione di scena, sa
 
 ## Passi
 
-1. **Apri `promptbook.html`** e premi **Inizia incollando il testo**.
-2. **Incolla il copione** nel riquadro e premi **Salva**. Sopra il testo il riquadro mostra la forma attesa; non sistemare prima il copione, incollalo com'è.
+1. **Apri `promptbook.html`** e premi **Inizia incollando il testo**. Il quaderno si apre in **Scrivi**, su un riquadro vuoto, con **Sintassi** accanto che mostra la forma attesa.
+2. **Incolla il copione** nel riquadro. Non sistemare prima il copione, incollalo com'è. Dopo una breve pausa è nello spettacolo.
 3. **Salvalo subito come file:** **☰** → **Salva come file spettacolo…**, scegli un posto e un nome. Finché non lo fai, lo spettacolo vive solo in questo browser e non ha cronologia. Ora lo stato accanto al titolo dice **Salvato** e l'ora; da qui in poi il salvataggio è automatico.
-4. **Apri Rivedi** (il pulsante **Rivedi**, o R). Il numero sul pulsante conta ciò che va guardato. Scorrilo; ogni voce porta al suo punto:
-   - **Righe non riconosciute**: testo che lo strumento non ha saputo leggere come battuta, azione o titolo. Di solito una battuta con il nome in minuscolo, o una didascalia senza parentesi. Fai doppio tocco sulla riga e correggila: `NOME: testo` per una battuta, `(testo)` per un'azione. A una riga che continua la battuta sopra basta togliere la riga vuota che le separa.
+4. **Apri Rivedi** (il pulsante **Rivedi**, o V). Il numero sul pulsante conta ciò che va guardato. Scorrilo; ogni voce porta al suo punto:
+   - **Righe non riconosciute**: testo che lo strumento non ha saputo leggere come battuta, azione o titolo. Di solito una battuta con il nome in minuscolo, o una didascalia senza parentesi. Correggila nel riquadro: `NOME: testo` per una battuta, `(testo)` per un'azione. A una riga che continua la battuta sopra basta togliere la riga vuota che le separa.
    - **Personaggi**: ogni nome con il numero delle sue battute. Un nome che parla una volta sola è spesso un refuso (`MARCO` e `MARC0`) o un'azione letta come battuta.
-5. **Dai allo spettacolo titolo e personaggi.** **☰** → **Modifica tutto il testo…** e metti questo proprio in cima, poi **Salva**:
+5. **Dai allo spettacolo titolo e personaggi.** Metti questo proprio in cima al riquadro:
 
    ```
    ---

@@ -127,10 +127,9 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await page.screenshot({ path: OUT + '/07-night.png' });
   await page.locator('#bNight').click();
 
-  // export backup, import it back
-  const dl = page.waitForEvent('download');
-  await page.locator('#bMenu').click(); await page.locator('#menu button', { hasText: 'Export backup' }).click();
-  const d = await dl, file = OUT + '/backup.promptbook.json'; await d.saveAs(file);
+  // a backup as earlier releases exported it (the shape of the draft), imported back (STO-8)
+  const file = OUT + '/backup.promptbook.json';
+  fs.writeFileSync(file, await page.evaluate(() => JSON.stringify(PB.bundle(true))));
   const before = await page.evaluate(() => JSON.stringify([PB.serialize(), PB.inkFile(), PB.S.cfg]));
   await page.evaluate(() => PB.startMemory('ANNA: altro.', {}));
   const fc = page.waitForEvent('filechooser');
@@ -138,7 +137,7 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   await (await fc).setFiles(file);
   await page.waitForFunction(() => PB.S.blocks.length > 5);
   const after = await page.evaluate(() => JSON.stringify([PB.serialize(), PB.inkFile(), PB.S.cfg]));
-  ok(before === after, 'backup export then import restores script, ink and settings exactly');
+  ok(before === after, 'a backup imported restores script, ink and settings exactly');
 
   // a backup written by someone else: a board image is a picture inside the file, never an address (STO-21)
   const far = url.replace('promptbook.html', 'beacon.png?show=secret');
@@ -229,13 +228,13 @@ const ok = (c, m) => console.log((c ? 'PASS ' : 'FAIL ') + m);
   const draft = () => page.evaluate(() => { const d = JSON.parse(localStorage.getItem('promptbook:draft')); return (d.boards[0].imageData ? 'image ' : 'no image ') + d.boards[0].strokes.length + ' ' + d.script.trim().split('\n').pop(); });
   const leaving = () => page.evaluate(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; });
   const banner = () => page.locator('#banner span').textContent(), status = () => page.locator('#status').textContent();
-  const NOIMG = 'The images of the boards no longer fit in the browser: its copy of this show is kept without them. Save as a show file or export a backup: neither has this limit.';
-  const NONE = 'Could not save: the browser cannot keep this show, its storage is full or blocked. Save it as a show file or export a backup now.';
+  const NOIMG = 'The images of the boards no longer fit in the browser: its copy of this show is kept without them. Save it as a show file: that has no such limit.';
+  const NONE = 'Could not save: the browser cannot keep this show, its storage is full or blocked. Save it as a show file now.';
   await edit(1e9, 'ANNA: Zero.\n');
   ok(sizes[1] - sizes[0] > 2000 && await draft() === 'image 1 ANNA: Zero.' && await toastNow() === '' && /only in this browser/.test(await banner()), 'a draft that fits is kept whole, images included, with no message');
   await edit(mid, 'ANNA: Uno.\n');
   ok(await draft() === 'no image 1 ANNA: Uno.' && await page.evaluate(() => !!PB.S.boards.get('Pianta').imageData), 'a draft over the quota is kept without the images of the boards; the open show still has them: ' + await draft());
-  ok(await toastNow() === NOIMG && await banner() === NOIMG && await page.locator('#banner button').count() === 2 && await status() === 'Not on disk', 'that is said, in a message and in the banner, with what to do: ' + await toastNow());
+  ok(await toastNow() === NOIMG && await banner() === NOIMG && await page.locator('#banner button').count() === 1 && await status() === 'Not on disk', 'that is said, in a message and in the banner, with what to do: ' + await toastNow());
   await edit(mid, 'ANNA: Due.\n');
   ok(await draft() === 'no image 1 ANNA: Due.' && await toastNow() === '' && await banner() === NOIMG, 'the next save does not say it again; the banner stays');
   await edit(1e9, 'ANNA: Tre.\n');

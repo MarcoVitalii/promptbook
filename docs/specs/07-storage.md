@@ -40,7 +40,7 @@ Writing straight into a file on disk works only in Chrome and Edge (K6). The int
 | STO-4 | A folder zipped by hand (Explorer, Finder) opens as it is: the extra top-level folder is ignored, and so is the clutter macOS adds. | as built | zipshow |
 | STO-5 | A file that is not a zip is refused with a message, and the open show stays open. | as built | zipshow |
 | STO-7 | The start screen offers to reopen the last show file with one click. Anything remembered that is not a show file is not offered. | as built | scale-folder |
-| STO-8 | A show that is not on disk is kept in the browser: a banner says so and offers "Save as show file…" and "Export backup". The start screen offers to continue that draft. "Export backup" and "Import backup…" move the whole show as one `.promptbook.json` file, images included. What the browser can keep has a limit: STO-26. | K6, as built | misc, templates |
+| STO-8 | A show that is not on disk is kept in the browser: a banner says so and offers "Save as show file…" (or "Download show file", STO-29). The start screen offers to continue that draft. "Import backup…", on the start screen and in the Menu, opens a show kept as one `.promptbook.json` file, images included, as earlier releases exported it; the tool no longer writes one (UI-15), since a show file goes everywhere a backup went and keeps the history. What the browser can keep has a limit: STO-26. | K6, as built; request 2026-11-27 | misc, templates |
 | STO-28 | In a browser that cannot write into a file on disk, "Open show file…" takes the file through the browser's own file box. The show opens whole, with its images and its history, under the checks of STO-23 to STO-25, and everything a show file allows is there: the history, images kept as files. The file on disk is never written to. | request 2026-11-14 `[ASSUMED]` | portable |
 | STO-29 | There the Menu and the banner say "Download show file" in place of "Save as show file…". It downloads the show file as it is now, history included, under the name of the file that was opened; for a show that was only in the browser, under its title, and that show is a show file from then on. | same | portable |
 | STO-30 | Between two downloads every change is kept in the tool and, as the draft of STO-8, in the browser, images included within the limit of STO-26. The status says "Not downloaded", a banner says that the changes are in this browser only and offers the download, and leaving the page asks first. After a download the status says "Saved hh:mm", the banner goes and leaving asks nothing. In Chrome and Edge nothing of this shows: the file is written into as in STO-3. | same | portable |
@@ -117,7 +117,7 @@ In both file names `<name>` is the name in lower case, accents and punctuation d
 
 The backup is `{ "format": "promptbook", "version": 1, "when", "config", "script", "ink", "boards", "templates" }`, with each image as a data URL in `imageData`.
 
-In the browser: `localStorage` holds `promptbook:draft` (a backup object) and `promptbook:view` (`facing`, `cues`, `ink`, `night`, `finger`, `lang`); IndexedDB database `promptbook`, store `kv`, key `dir` holds the handle of the last show.
+In the browser: `localStorage` holds `promptbook:draft` (a backup object) and `promptbook:view` (`facing`, `cues`, `ink`, `night`, `timing`, `syntax`, `finger`, `lang`, `phase`); IndexedDB database `promptbook`, store `kv`, key `dir` holds the handle of the last show.
 
 ### 2.4 Compatibility
 
@@ -160,7 +160,7 @@ In the browser: `localStorage` holds `promptbook:draft` (a backup object) and `p
 
 | ID | Requirement | Basis | Checked by |
 |---|---|---|---|
-| STO-26 | The browser keeps a show that is not on disk (STO-8) within a limit of its own. When the show with its board images is over that limit, it is kept without the images of boards, templates and the default board, and a message and the banner say so and say what to do: save as a show file or export a backup, neither of which has the limit. When even that cannot be kept, nothing is written, the copy in the browser stays as it last was, and it is a failed save (STO-3): "Could not save: …" with what to do, "Save failed" as the status, the same words in the banner, and leaving the page asks first. Each is said when it starts, not at every save, and again if it stops and starts again; the banner stays for as long as it is true. The open show keeps its images throughout, so saving or exporting at that moment loses nothing. | code review | misc |
+| STO-26 | The browser keeps a show that is not on disk (STO-8) within a limit of its own. When the show with its board images is over that limit, it is kept without the images of boards, templates and the default board, and a message and the banner say so and say what to do: save it as a show file, which has no such limit. When even that cannot be kept, nothing is written, the copy in the browser stays as it last was, and it is a failed save (STO-3): "Could not save: …" with what to do, "Save failed" as the status, the same words in the banner, and leaving the page asks first. Each is said when it starts, not at every save, and again if it stops and starts again; the banner stays for as long as it is true. The open show keeps its images throughout, so saving it as a show file at that moment loses nothing. | code review | misc |
 | STO-27 | A template that `config.json` names and that has no file in the show file is not forgotten. When the show opens a message names each such template; the Templates view names them too, each with the file it would be read from (`templates/<name>.json`), for as long as it is so. The names stay in the saved list, after the templates that are there, so a file put back by hand is a template again at the next opening. A name is let go only when a template is given that name (or one saved under the same file name), or when the user presses "Forget these names" in the Templates view. A template whose file is there and cannot be read is a damaged part (STO-18), not a missing one. | code review | templates |
 
 ## 3. Consequences
@@ -175,7 +175,7 @@ In the browser: `localStorage` holds `promptbook:draft` (a backup object) and `p
 
 **An image in a backup is typed by its name.** An image read back from a show file has no type of its own; exported as it was, it was not a picture to STO-21 and the backup opened without it. It is given the type of its extension.
 
-**In a show file, `script.md` cannot be edited from outside while the tool is open.** Unzip, edit, zip again; or use "Edit whole script…". This is the price of keeping the show in one file (D10).
+**In a show file, `script.md` cannot be edited from outside while the tool is open.** Unzip, edit, zip again; or edit it in Write. This is the price of keeping the show in one file (D10).
 
 **The parts of a show file are read into memory when it is opened, board images included.** They cannot be read later from the file: every save replaces it.
 
@@ -213,7 +213,7 @@ In the browser: `localStorage` holds `promptbook:draft` (a backup object) and `p
 
 **Not verified (STO-22):** the policy in Firefox and Safari (the checks run in Chromium only); a browser extension can still make requests of its own, which no page can prevent.
 
-**Storage needs Chrome or Edge (K6, A7).** In another browser the tool still works, with the in-browser fallback and backup files only.
+**Writing into a file needs Chrome or Edge (K6, A7).** In another browser a show file is opened through the browser's file box and downloaded again after a change (STO-28 to STO-30).
 
 **The release mark starts to work at the first raise.** `release.needs` is the constant `READABLE_FROM` beside `VERSION` in `src/core.js`. It is `r1.10` today, a name older than r1.11, the first release, so no released tool is warned by it. The first later release that raises it makes r1.11 and every release after it warn. Raising it is a decision made by hand with each change of a saved format; nothing checks that it was made.
 
@@ -225,7 +225,7 @@ In the browser: `localStorage` holds `promptbook:draft` (a backup object) and `p
 
 **The actors' file gives no such warning.** `promptbook-cast.html` and the file for the cast carry `made`, and the script for the actors never writes the show back, so nothing can be lost there; an actor could not act on the warning either.
 
-**Files are left behind.** The tool does not delete the file of a renamed or removed board or template. One exception: restoring a revision or changing variant replaces the show's files with those of the revision, so boards and templates the revision does not have are gone from the working files (they stay in the history). The other exception is an image that no drawing names any more (replaced on its board, or its board's file gone): a save drops it from the show file. An image that a board or a template of the open show names is never dropped, also when it is put on a board while a save is under way and its drawing is not written yet (checked in `test/leaks`).
+**Files are left behind.** The tool does not delete the file of a deleted board, or of a deleted or renamed template. The file of a board under a name it no longer has (renamed, or its adding undone) leaves the show file at the next save (BRD-32). Another exception: restoring a revision or changing variant replaces the show's files with those of the revision, so boards and templates the revision does not have are gone from the working files (they stay in the history). The last exception is an image that no drawing names any more (replaced on its board, or its board's file gone): a save drops it from the show file. An image that a board or a template of the open show names is never dropped, also when it is put on a board while a save is under way and its drawing is not written yet (checked in `test/leaks`).
 
 **Board files are named after the board, and the name inside decides** (§2.3). Two boards whose names come out the same have a file each, the second with a number (`boards/sala-a.json`, `boards/sala-a-2.json`). Which of the two has the number depends on which was saved first, so the file name alone does not say whose drawing it is: the `name` inside does. Every drawing in `boards/` is read when a show is opened, those of deleted boards too, to know which name each holds. Templates have a stricter rule: two of them may not have names that give one file name (BRD-24).
 

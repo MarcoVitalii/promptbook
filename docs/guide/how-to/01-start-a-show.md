@@ -9,13 +9,13 @@ You have the script as a Word or text file and want it in a prompt book, saved a
 
 ## Steps
 
-1. **Open `promptbook.html`** and press **Start from pasted text**.
-2. **Paste the script** into the box and press **Save**. The box shows the expected form above the text; do not tidy the script first, paste it as it is.
+1. **Open `promptbook.html`** and press **Start from pasted text**. The book opens in **Write**, on an empty box, with **Syntax** beside it showing the expected form.
+2. **Paste the script** into the box. Do not tidy the script first, paste it as it is. It is in the show after a short pause.
 3. **Save it as a file at once:** **☰** → **Save as show file…**, choose a place and a name. Until you do, the show lives only in this browser and has no history. The status beside the title now reads **Saved** and the time; from here on saving is automatic.
-4. **Open Review** (the **Review** button, or R). The number on the button counts what needs a look. Work down it; every entry jumps to its place:
-   - **Lines not recognised**: text the tool could not read as a speech, an action or a heading. Usually a speech whose name is in lower case, or a stage direction without brackets. Double-tap the line and correct it: `NAME: text` for a speech, `(text)` for an action. A line that continues the speech above needs no change other than removing the blank line between them.
+4. **Open Review** (the **Review** button, or V). The number on the button counts what needs a look. Work down it; every entry jumps to its place:
+   - **Lines not recognised**: text the tool could not read as a speech, an action or a heading. Usually a speech whose name is in lower case, or a stage direction without brackets. Correct it in the box: `NAME: text` for a speech, `(text)` for an action. A line that continues the speech above needs no change other than removing the blank line between them.
    - **Characters**: every speaker with the number of their speeches. A name that speaks once is often a typo (`MARCO` and `MARC0`) or an action read as a speech.
-5. **Give the show its title and characters.** **☰** → **Edit whole script…** and put this at the very top, then **Save**:
+5. **Give the show its title and characters.** Put this at the very top of the box:
 
    ```
    ---
