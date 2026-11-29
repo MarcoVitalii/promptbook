@@ -28,7 +28,9 @@ Three properties of the method to keep in mind when reading a green result:
 
 ## 3. Record by release
 
-**r1.13, measured on 2026-11-27.** Node 24.21.0, Playwright 1.64.1 headless Chromium on Linux (WSL2). `sh scripts/check.sh full --force`: **1,301 checks pass, none fail**: 273 unit checks in 10 files and 1,028 browser checks in 23 files, the browser part in 45 to 85 s from one run to the next. `test/KNOWN_FAILING` is empty. The table below is of this release.
+**r1.14, measured on 2026-11-29.** Node 24.21.0, Playwright 1.64.1 headless Chromium on Linux (WSL2). `sh scripts/check.sh full --force`: **1,349 checks pass, none fail**: 273 unit checks in 10 files and 1,076 browser checks in 24 files, the browser part in about 45 s. `test/KNOWN_FAILING` is empty. The table below is of this release. By hand: §4, first lines.
+
+**r1.13, measured on 2026-11-27.** Node 24.21.0, Playwright 1.64.1 headless Chromium on Linux (WSL2). `sh scripts/check.sh full --force`: **1,301 checks pass, none fail**: 273 unit checks in 10 files and 1,028 browser checks in 23 files, the browser part in 45 to 85 s from one run to the next. `test/KNOWN_FAILING` is empty.
 
 **r1.12, measured on 2026-10-13.** Node 24.21.0, Playwright 1.64.0 headless Chromium on Linux (WSL2). `sh scripts/check.sh full --force`: **1,195 checks pass, none fail**: 261 unit checks in 10 files and 934 browser checks in 20 files, the browser part in about 75 s. `test/KNOWN_FAILING` is empty. `test/damaged` needs `python3` for the two archives written by another program, and `git` for `git fsck`.
 
@@ -58,7 +60,7 @@ Three properties of the method to keep in mind when reading a green result:
 | `cue-ends` | 53 | CUE-5, CUE-9 to CUE-20, CUE-37 to CUE-39, CUE-41, INK-6 |
 | `notes-todos` | 39 | TXT-22 to TXT-27, CUE-21 to CUE-24, CUE-35, CUE-36, CUE-40, INK-9, PAG-11 |
 | `templates` | 51 | BRD-14 to BRD-28, PAG-11, PAG-12, STO-8, STO-13, STO-27 |
-| `boards` | 82 | BRD-5, BRD-7 to BRD-13, BRD-26, BRD-28, BRD-30, UI-6, UI-12, STO-13 |
+| `boards` | 83 | BRD-5, BRD-7 to BRD-13, BRD-26, BRD-28, BRD-30, UI-6, UI-12, STO-13 |
 | `board-names` | 34 | BRD-5, BRD-28 to BRD-32 |
 | `cue-move` | 75 | CUE-25 to CUE-34, CUE-43, INP-8 to INP-10, TXT-28 |
 | `block-move` | 34 | TXT-28 to TXT-31 |
@@ -73,7 +75,7 @@ The counts per file were taken by running each file on its own; they add up to t
 
 The mapping is by test file, not by single check. It was made by reading the sentence of every passing check against the requirement tables.
 
-**Requirements with no automated check:** TXT-9, TXT-18, TXT-20, CUE-4, INK-11, BRD-4, BRD-6, BRD-19, PAG-3, PAG-20, STO-10, STO-14, HIS-4, HIS-12, UI-8, CST-17, CST-21, SHW-4. Six of these state that something does not exist or is not done (BRD-6, BRD-19, PAG-3, PAG-20, STO-10, HIS-4) and are checked by reading the code. CUE-4 is a timing with a person. SHW-4 depends on the browser granting the wake lock. The others are gaps: BRD-4 (image reduction), HIS-12 (the message for packed history), CST-17 (notes exported from one device and opened on another), CST-21 (the warning when the browser keeps nothing), TXT-9, TXT-18, TXT-20, INK-11, UI-8.
+**Requirements with no automated check:** TXT-18, TXT-20, CUE-4, INK-11, BRD-4, BRD-6, BRD-19, PAG-3, PAG-20, STO-10, STO-14, HIS-4, HIS-12, CST-17, CST-21, SHW-4. Six of these state that something does not exist or is not done (BRD-6, BRD-19, PAG-3, PAG-20, STO-10, HIS-4) and are checked by reading the code. CUE-4 is a timing with a person. SHW-4 depends on the browser granting the wake lock. The others are gaps: BRD-4 (image reduction), HIS-12 (the message for packed history), CST-17 (notes exported from one device and opened on another), CST-21 (the warning when the browser keeps nothing), TXT-18, TXT-20, INK-11.
 
 **Looked at, not checked.** Day and night, the toolbar at 1500 and 1280 px, the drag of a block, show mode at 1366 × 768 and the actors' file at 390 px and 1200 px wide were judged on screenshots. In the show-mode checks time is not waited for: the clock of the line is moved by hand.
 
@@ -86,7 +88,8 @@ Nothing in this list has a recorded trial.
 **On the device**
 
 - One report exists: the client used moving blocks, the name box of a new board, "Delete" and its key on a real show and reported "all working as expected" (2026-10-10). The report names no machine, pointer or keyboard, so these stay unrecorded: the grip under a finger with the pen hovering (palm rule), the name box with the on-screen keyboard.
-- A real pen. The pen's eraser end could not even be simulated.
+- A second report: the client tried r1.14 before its release in Brave with a pen, "all seems good" (2026-11-29). It does not say which parts were tried, so it settles none of the lines below. The boards' name box with its lists (BRD-31, BRD-32) under a finger was not tried.
+- A real pen, step by step. The pen's eraser end could not even be simulated.
 - The palm rule: a hand resting on the screen while the pen writes or hovers (INP-3).
 - The finger hold on a cue tag or a grip, the pen drag from a tag, and a palm landing during a drag (INP-8, INP-9). Whether 0.3 s and 8 px suit a real finger is not known. A cue released between two blocks with a finger (CUE-43).
 - The four device checks behind Q21 ("yes"): pen draws without scrolling, resting hand stays quiet, eraser end erases, print lines up. The answer does not say which were tried.

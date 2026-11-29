@@ -1,6 +1,6 @@
 # Changelog
 
-## r1.14 — not yet released
+## r1.14 — 2026-11-29
 
 A tidier Menu: each thing has one way in.
 
