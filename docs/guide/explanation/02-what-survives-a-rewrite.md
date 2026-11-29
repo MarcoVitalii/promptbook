@@ -43,7 +43,7 @@ The page is laid out the same way everywhere: fixed columns, one embedded font, 
 
 A board is shown on the facing page of the script page its line falls on. The line is a mark like a cue, on its own: `{BOARD Act 1 entrance}`. Move the line and the board is beside a different page; rewrite the scene around it and it stays between the same two speeches.
 
-The drawing itself is kept under the board's name. Templates (the bare stage, the stage with the furniture of Act 2) are not in the script at all, so no rewrite touches them. A board drawn on a template shows the template as it is *now*: move the sofa in the template and it has moved in every blocking that uses it.
+The drawing itself is kept under the board's name, so a board whose line is cut is not lost: its drawing waits under that name, and the name box of "+ Board" lists it under "Deleted boards" until the name is used again. The name is the board, which is also why two boards cannot have the same name. Templates (the bare stage, the stage with the furniture of Act 2) are not in the script at all, so no rewrite touches them. A board drawn on a template shows the template as it is *now*: move the sofa in the template and it has moved in every blocking that uses it.
 
 ## Times: they are remembered by the words
 

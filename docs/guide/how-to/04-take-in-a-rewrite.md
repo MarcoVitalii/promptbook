@@ -26,9 +26,9 @@ To move a speech, drag the grip in its left margin to its new place. Its cues an
 
 Give the author the text that has the marks, and take it back.
 
-1. **☰** → **Edit whole script…**. Select all, copy. Send it to the author as a text file.
+1. Press **Write** (W). In the box, select all (Ctrl+A), copy. Send it to the author as a text file.
 2. Tell them one thing: *the bits in braces are cues; leave them after their word, and if you cut the word, leave the braces where they were.* Lines between `%%` are cut text kept aside.
-3. When it comes back: **☰** → **Edit whole script…**, select all, paste the new text over the old, **Save**.
+3. When it comes back: **Write**, select all in the box, paste the new text over the old.
 
 The whole change is one step of Undo.
 
@@ -48,7 +48,7 @@ Then ask the author to work from the show's text next time.
 
 ## Afterwards, every time
 
-1. **Open Review** (R).
+1. **Open Review** (V, in Write).
    - **Ink to check**: speeches whose words changed under your handwriting. Tap each **!**: **Ink is fine** or **Clear ink on this block**.
    - **Ink whose text was removed**: notes on speeches that are gone. Delete them, or leave them: if the text returns, so do they.
    - **Ends with no cue to close**, **Lines not recognised**, **Not in the character list**: the usual signs of a mark deleted by mistake, a broken line, or a new character.

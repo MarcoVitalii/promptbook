@@ -42,7 +42,7 @@ Un file spettacolo può stare in una cartella che Dropbox, OneDrive o simili ten
 L'autore non ha bisogno dello strumento.
 
 - **Per leggere:** stampa «Solo pagine del copione» in PDF, o manda un file per gli attori.
-- **Per modificare:** **☰** → **Modifica tutto il testo…**, copia tutto, mandalo come file di testo. Come riprenderlo: [Accogliere una riscrittura](04-take-in-a-rewrite.md).
+- **Per modificare:** in **Scrivi**, seleziona tutto nel riquadro, copia, mandalo come file di testo. Come riprenderlo: [Accogliere una riscrittura](04-take-in-a-rewrite.md).
 
 Il copione sta anche dentro lo zip, come `script.md`: qualunque programma per gli zip lo tira fuori e qualunque editor di testo lo legge.
 

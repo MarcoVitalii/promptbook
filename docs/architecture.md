@@ -155,7 +155,7 @@ flowchart TB
   subgraph io["src/io.js — storage and shell"]
     store["<b>Store</b><br/>[Component]<br/>loadStore, markDirty, saveNow,<br/>outside-change guard"]
     zipc["<b>Zip codec</b><br/>[Component]<br/>buildZip, readZip, crc32"]
-    draft["<b>Draft and backup</b><br/>[Component]<br/>bundle, saveDraft, idb,<br/>exportBundle, importBundle"]
+    draft["<b>Draft and backup</b><br/>[Component]<br/>bundle, saveDraft, idb,<br/>fullBundle, importBundle"]
     gitc["<b>Git history</b><br/>[Component]<br/>gPut, gTree, gSave,<br/>gCheckout, histSave"]
     histui["<b>History and Changes dialogs</b><br/>[Component]<br/>openHistory, openDiff"]
     castio["<b>Send to cast</b><br/>[Component]<br/>openCast, castHTML"]

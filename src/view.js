@@ -217,8 +217,18 @@ function mkBoard(name, j, tpl) {
   return { tpl: !!tpl, name, w: BOARD_W, h: +j.h || 750, image: j.image || null, imageData: dataImg(j.imageData),
     strokes: Array.isArray(j.strokes) ? j.strokes : [], base: typeof j.base === 'string' && j.base ? j.base : null };
 }
+/* the board of a name: in memory, or the drawing left in the show file by a deleted board, which becomes a board again here (BRD-32) */
+function boardKept(name) {
+  const s = S.store, j = S.boards.has(name) ? null : s.left.get(name);
+  if (j) {
+    const B = mkBoard(name, Object.assign({}, j, { imageData: null })), blob = B.image && s.files.get('boards/' + B.image);
+    s.left.delete(name); S.boards.set(name, B);
+    if (blob) setURL('boards/' + B.image, blob);
+  }
+  return S.boards.get(name) || null;
+}
 function ensureBoard(name) {
-  let B = S.boards.get(name);
+  let B = boardKept(name);
   if (!B) { B = mkBoard(name); S.boards.set(name, B); }
   return B;
 }
@@ -331,26 +341,49 @@ function refreshFacing() {
 function uniqueBoardName() {
   const names = new Set(S.boards.keys());
   for (const b of S.blocks) for (const c of b.cues) if (c.board) names.add(c.label);
+  for (const n of boardsGone()) names.add(n);   // never the name of a deleted board: the default would replace its drawing (BRD-32)
   let n = names.size + 1, nm;
   do { nm = t('board') + ' ' + n++; } while (names.has(nm));
   return nm;
 }
 /* a board takes another name and its drawing goes with it; a board already kept under that name takes the first one, so none is lost */
 function moveBoard(from, to) {
-  const A = S.boards.get(from), Z = S.boards.get(to);
+  const A = boardKept(from), Z = boardKept(to);
   S.boards.delete(from); S.boards.delete(to);
-  if (A) { A.name = to; S.boards.set(to, A); markDirty('board', to); }
-  if (Z) { Z.name = from; S.boards.set(from, Z); markDirty('board', from); }
+  if (A) { A.name = to; S.boards.set(to, A); }
+  if (Z) { Z.name = from; S.boards.set(from, Z); }
+  markDirty('board', to); markDirty('board', from);   // a name with no board any more: the save drops its file
 }
-function boardNameTaken(nm) { return S.boards.has(nm) || S.blocks.some(b => b.cues.some(c => c.board && c.label === nm)); }
-/* name: the one typed when the board was added; the next free "Board n" when it is empty or already taken */
+/* the names of boards: in use, a token in the script; deleted, a drawing kept with no token, in memory or left in the show file (BRD-32).
+   A board with nothing on it is not listed: there is nothing to bring back, and its name is free */
+function boardsInScript() { const u = new Set(); for (const b of S.blocks) for (const c of b.cues) if (c.board) u.add(c.label); return u; }
+function boardInScript(nm) { return S.blocks.some(b => b.cues.some(c => c.board && c.label === nm)); }
+function boardsGone() {
+  const used = boardsInScript(), out = new Set();
+  for (const [n, j] of [...S.boards, ...S.store.left]) if (!used.has(n) && (j.strokes.length || j.image || j.imageData || j.base)) out.add(n);
+  return Array.from(out);
+}
+const foldName = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+/* init BOARD_KEEP: the token goes in for the drawing already kept under the name, a deleted board brought back */
+const BOARD_KEEP = {};
+/* name: the one typed when the board was added; the next free "Board n" when it is empty or already in use */
 function newBoard(mkText, init, name) {
-  if (!name || boardNameTaken(name)) name = uniqueBoardName();
-  const dt = S.templates.get(S.cfg.defaultTemplate), def = dt ? null : S.cfg.defaultBoard;
-  const B = Object.assign(mkBoard(name, def ? { h: def.h, image: def.image, imageData: def.imageData } : { base: dt ? dt.name : null }), init || {});
-  if (B.base) touchRecent(B.base);
-  S.boards.set(name, B); markDirty('board', name);
-  commitText(mkText(name));
+  if (!name || boardInScript(name)) name = uniqueBoardName();
+  const prev = boardKept(name), keep = init === BOARD_KEEP && prev;
+  let B = prev;
+  if (!keep) {
+    const dt = S.templates.get(S.cfg.defaultTemplate), def = dt ? null : S.cfg.defaultBoard;
+    B = Object.assign(mkBoard(name, def ? { h: def.h, image: def.image, imageData: def.imageData } : { base: dt ? dt.name : null }), init === BOARD_KEEP ? {} : init || {});
+    if (B.base) touchRecent(B.base);
+    S.boards.set(name, B); markDirty('board', name);
+  }
+  /* undo gives a deleted drawing its name back; with none, the board goes with its token and is not a deleted one (BRD-32) */
+  const back = () => { if (prev) S.boards.set(name, prev); else S.boards.delete(name); markDirty('board', name); };
+  if (!commitText(mkText(name))) { if (!keep) back(); return B; }
+  if (!keep) {
+    const op = S.hist[S.hist.length - 1], un = op.undo, re = op.redo, nb = B;
+    op.undo = () => { back(); un(); }; op.redo = () => { S.boards.set(name, nb); markDirty('board', name); re(); };
+  }
   const b = S.blocks.find(x => x.cues.some(c => c.board && c.label === name));
   if (b) jumpTo(b, true);
   return B;
@@ -546,16 +579,60 @@ function openTplName(T, x, y) {
 function askBoardName(place, init, x, y) {
   openPop(x, y, (p, pop) => {
     p.appendChild(h('p', 'pt', t('bName')));
-    const ni = h('input', 'pin'); ni.type = 'text'; ni.value = uniqueBoardName(); ni.style.marginTop = '0'; p.appendChild(ni);
+    const first = uniqueBoardName(), ni = h('input', 'pin'); ni.type = 'text'; ni.value = first; ni.style.marginTop = '0'; p.appendChild(ni);
     const row = h('div', 'prow');
     const no = h('button', 'btn sm', t('cancel')); no.type = 'button'; no.onclick = () => { pop.onclose = null; closePop(); };
     const add = h('button', 'btn sm pri', t('bCreate')); add.type = 'button'; add.onclick = closePop;
-    row.append(no, h('span', 'grow'), add); p.appendChild(row);
-    pop.onclose = () => place(init, cleanField(ni.value));
+    row.append(no, h('span', 'grow'), add);
+    const aid = boardNameAid(p, ni, first, add, () => { aid.revive = true; closePop(); });
+    p.appendChild(row);
+    pop.onclose = () => {
+      const nm = cleanField(ni.value);
+      if (nm && boardInScript(nm)) return;   // a name in use is said in the box, never swapped for another (BRD-28)
+      place(aid.revive ? BOARD_KEEP : init, nm);
+    };
     pop.esc = () => { pop.onclose = null; };
-    ni.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); closePop(); } });
+    ni.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (!add.disabled) closePop(); } });
     setTimeout(() => { ni.focus(); ni.select(); }, 0);
   });
+}
+/* under the name box of a board: the names in use that hold what is typed, with their page (BRD-31); adding, the deleted
+   names, and for one of them the choice of its drawing (BRD-32); renaming, what becomes of the deleted drawing.
+   own: the name the box opened with. revive: the box adds the deleted board itself; none when renaming. */
+function boardNameAid(p, ni, own, ok, revive) {
+  const box = h('div', 'bnames'), aid = { revive: false };
+  p.appendChild(box);
+  const upd = () => {
+    box.textContent = '';
+    const v = cleanField(ni.value), typed = !!v && v !== own, q = typed ? foldName(v) : '';
+    const pages = new Map(); S.pages.forEach(P => { for (const n of P.boards) if (!pages.has(n)) pages.set(n, P.label); });
+    const used = boardsInScript(), taken = typed && used.has(v);
+    ok.disabled = taken;
+    if (taken) box.appendChild(h('p', 'btaken', t('bTaken', pages.get(v) || '?')));
+    if (typed) {
+      const like = Array.from(used).filter(n => n !== v && n !== own && foldName(n).includes(q)).slice(0, 6);
+      if (like.length) {
+        const l = h('div', 'bnlist'); l.appendChild(h('span', 'bnh', t('bInUse')));
+        for (const n of like) l.appendChild(h('span', 'bnu', n + (pages.has(n) ? ' · ' + pages.get(n) : '')));
+        box.appendChild(l);
+      }
+    }
+    const gone = boardsGone();
+    if (!revive) { if (typed && gone.includes(v)) box.appendChild(h('p', 'bnote', t('bGoneRename', v, own))); return; }
+    if (gone.includes(v)) {
+      const l = h('div', 'bnote'), rb = h('button', 'btn sm', t('bRevive')); rb.type = 'button'; rb.onclick = revive;
+      l.append(h('p', null, t('bGoneHint', v)), rb); box.appendChild(l);
+      return;
+    }
+    const show = gone.filter(n => !q || foldName(n).includes(q)).slice(0, 8);
+    if (show.length) {
+      const l = h('div', 'bnlist'); l.appendChild(h('span', 'bnh', t('bGone')));
+      for (const n of show) { const c = h('button', 'bng', n); c.type = 'button'; c.onclick = () => { ni.value = n; upd(); ni.focus(); }; l.appendChild(c); }
+      box.appendChild(l);
+    }
+  };
+  ni.addEventListener('input', upd); upd();
+  return aid;
 }
 /* adding a board: pick what to draw on when there are templates and no default one, then name it */
 function addBoardFlow(place, x, y) {
@@ -572,6 +649,8 @@ function addBoardFlow(place, x, y) {
 }
 function enterTemplates() {
   if (S.mode === 'templates' || !S.loaded) return;
+  if (S.phase === 'write') setPhase('rehearse');   // Write has no pages: the view would open behind the box (BRD-25)
+  if (S.phase !== 'rehearse') return;
   closePop(); S.scriptTop = desk.scrollTop; S.mode = 'templates';
   document.body.classList.add('tplmode'); renderTemplates(); desk.scrollTop = 0;
 }
@@ -922,8 +1001,6 @@ function showFocus(on) {
   if (on) { sh.keep = { facing: S.view.facing, fit: S.view.fit, zoom: S.view.zoom }; S.view.facing = false; S.view.fit = true; }
   else if (sh.keep) { Object.assign(S.view, sh.keep); sh.keep = null; }
 }
-function showOn() { setPhase('show'); }
-function showOff() { setPhase('write'); }
 /* leaving takes two presses, so that a stray touch does not end show mode; it goes back to the phase Show was entered from */
 function showLeave() {
   const sh = S.show;
@@ -1556,9 +1633,7 @@ function openBoardPop(b, c, x, y) {
   openPop(x, y, (p, pop) => {
     p.appendChild(h('p', 'pt', t('bName')));
     const ni = h('input', 'pin'); ni.type = 'text'; ni.value = oldName; ni.style.marginTop = '0'; p.appendChild(ni);
-    const apply = () => {
-      const nm = cleanField(ni.value);
-      if (!nm || nm === oldName || S.boards.has(nm)) return;
+    const go = nm => {
       const nb = S.byId.get(bid), nc = nb && nb.cues.find(q => q.s === cs); if (!nc) return;
       moveBoard(oldName, nm);
       if (!commitText(textWith(S.blocks.indexOf(nb), 1, nb.raw.slice(0, nc.s) + '{BOARD ' + nm + '}' + nb.raw.slice(nc.e)))) { moveBoard(nm, oldName); return; }
@@ -1566,13 +1641,20 @@ function openBoardPop(b, c, x, y) {
       const op = S.hist[S.hist.length - 1], un = op.undo, re = op.redo;
       op.undo = () => { moveBoard(nm, oldName); un(); }; op.redo = () => { moveBoard(oldName, nm); re(); };
     };
+    const apply = () => {
+      const nm = cleanField(ni.value);
+      if (!nm || nm === oldName || boardInScript(nm)) return;   // the name of a deleted board is free: its drawing changes places with this one (BRD-30)
+      go(nm);
+    };
     const row = h('div', 'prow');
     const del = h('button', 'btn sm danger', t('del')); del.type = 'button'; del.title = t('del') + '  (Del)'; del.onclick = () => { pop.onclose = null; closePop(); removeCue(bid, cs); };
     pop.key = ev => { if (ev.key === 'Delete') { del.click(); return true; } return false; };
     const done = h('button', 'btn sm pri', t('done')); done.type = 'button'; done.onclick = closePop;
-    row.append(del, h('span', 'grow'), done); p.appendChild(row);
+    row.append(del, h('span', 'grow'), done);
+    boardNameAid(p, ni, oldName, done, null);
+    p.appendChild(row);
     pop.onclose = apply;
-    ni.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); closePop(); } });
+    ni.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); if (!done.disabled) closePop(); } });
   });
 }
 function openNotePop(b, x, y) {
@@ -1611,20 +1693,37 @@ function openFlagPop(b, x, y) {
 let editClose = null;
 /* ---------- write: the whole script as text (SHW-44), the forms beside it, and what fits offered under the cursor (TXT-32) ---------- */
 const WRITE_PAUSE = 1500;
-let writeT = 0, writeLast = '', writeItems = null, writeSel = 0, writeFrom = 0;
+let writeT = 0, writing = false, writeLast = '', writeItems = null, writeSel = 0, writeFrom = 0;
 function writeOpen() {
   const ta = $('#wtext'); writeLast = ta.value = serialize(); $('#wsyntax').textContent = t('fmtHelp');
   writeSyntax(S.view.syntax);
   const c = Math.min(S.writeCaret || 0, ta.value.length);
   ta.focus(); ta.setSelectionRange(c, c); writeReveal(ta, c);
 }
+/* a show with no text yet: Write, with the forms beside the empty box (TXT-9) */
+function writeFresh() {
+  if (S.phase !== 'write') setPhase('write');
+  writeSyntax(true); savePrefs();
+}
 function writeSyntax(on) { S.view.syntax = !!on; $('#wsyntax').hidden = !on; $('#bSyntax').classList.toggle('on', !!on); }
 /* what was typed goes into the show: after a pause, on blur, before a save and before a change of phase */
 function writeCommit() {
   clearTimeout(writeT); writeT = 0;
   const ta = $('#wtext'); if (S.phase !== 'write' || ta.value === writeLast) return false;
-  writeLast = ta.value;
-  return commitText(ta.value);
+  writeLast = ta.value; writing = true;
+  try { return commitText(ta.value); } finally { writing = false; }
+}
+/* the script changed from outside the box (undo, a pasted image): the box shows it, the cursor on the words it was on.
+   What is being typed in the box is never replaced */
+function writeSync() {
+  const ta = $('#wtext'), old = ta.value, tx = serialize();
+  if (writing || S.phase !== 'write' || old !== writeLast || old === tx) return;
+  const n = Math.min(old.length, tx.length), at = [ta.selectionStart, ta.selectionEnd], top = ta.scrollTop;
+  let p = 0; while (p < n && old[p] === tx[p]) p++;
+  let s = 0; while (s < n - p && old[old.length - 1 - s] === tx[tx.length - 1 - s]) s++;
+  const move = c => c <= p ? c : c >= old.length - s ? c + tx.length - old.length : p;
+  writeHide(); writeLast = ta.value = tx;
+  ta.setSelectionRange(move(at[0]), move(at[1])); ta.scrollTop = top;
 }
 /* the block the text at offset off belongs to, and the offset a block starts at: the text is the blocks, their gaps and a newline each */
 function writeBlockAt(off) {

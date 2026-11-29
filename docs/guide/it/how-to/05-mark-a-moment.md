@@ -42,9 +42,9 @@ Non si è perso niente. Prima di tornare indietro, lo strumento ha salvato ciò 
 Un ripristino è tutto o niente. Per riavere una singola battuta tagliata la settimana scorsa:
 
 1. **Ripristina** la vecchia revisione.
-2. Doppio tocco sulla battuta, seleziona il testo, copia. Esc.
+2. In **Scrivi**, trova la battuta, seleziona il testo, copia.
 3. **☰** → **Cronologia…** → **Ripristina** «Prima di passare a «…»».
-4. Doppio tocco sulla battuta che precede il punto, incolla la vecchia su una riga nuova, Ctrl+Invio.
+4. In **Scrivi**, incolla la vecchia battuta su una riga nuova al suo posto.
 
 ## Se qualcosa non va
 

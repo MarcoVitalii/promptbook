@@ -110,7 +110,7 @@ const OUT = process.env.OUT;
   ok(await page.locator('#dlg table.keys').isVisible(), 'the ? button in the corner opens it too');
   await page.locator('#dlg footer .btn').click();
   await page.locator('#bMenu').click();
-  ok(await page.locator('#menu button', { hasText: 'Keyboard shortcuts' }).count() === 1, 'and so does the menu');
+  ok(await page.locator('#menu button', { hasText: 'Keyboard shortcuts' }).count() === 0, 'the Menu does not repeat it (UI-15)');
   await key('Escape');
 
   // tooltips name the key
@@ -170,8 +170,8 @@ const OUT = process.env.OUT;
   ok((await guide()).open, 'the corner button opens the guide');
   await page.mouse.click(4, await ev(() => innerHeight - 4));
   ok(!(await guide()).open, 'a press outside the card closes it');
-  await page.click('#bMenu'); await page.click('#menu button:has-text("Guide to the buttons")');
-  ok((await guide()).open, 'the menu opens the guide');
+  await key('h');
+  ok((await guide()).open, 'H opens it');
   await key('h');
   ok(!(await guide()).open, 'H closes it again');
   await key('?');

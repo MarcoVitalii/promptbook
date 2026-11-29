@@ -9,6 +9,7 @@ function resetStore() {
   s.mode = 'none'; s.handle = null; s.files = null; s.name = ''; s.stamp = {}; s.conflict = false; s.lastSave = null; s.err = null; s.saving = false; s.again = false; s.bad = [];
   s.dirty = { script: false, ink: false, cfg: false, boards: new Set(), tpls: new Set() };
   s.bfiles = new Map();   // every drawing in boards/: file name -> the board name written in it, null when it has none
+  s.left = new Map();     // drawings in boards/ whose board the script does not name: board name -> what its file holds (BRD-32)
   s.gone = [];            // templates the settings name that had no file when the show was opened (STO-27)
   s.draft = 0;            // what the last draft in the browser lacks: 0 nothing, 1 the images of the boards, 2 it was not written (STO-26)
   s.unsent = false;       // a show file without a handle (STO-28): changed since it was opened or last downloaded
@@ -219,7 +220,11 @@ async function saveNow(force) {
       if (d.script) { d.script = false; writeBlob(null, 'script.md', serialize()); }
       if (d.ink) { d.ink = false; writeBlob(null, 'script.ink.json', JSON.stringify(inkFile())); }
       if (d.cfg) { d.cfg = false; writeBlob(null, 'config.json', JSON.stringify(cfgFile(), null, 2)); }
-      for (const n of d.boards) { const B = S.boards.get(n); if (B) writeBlob('boards', boardFileOf(B.name, true), JSON.stringify(boardFile(B))); }
+      for (const n of d.boards) {
+        const B = S.boards.get(n), f = boardFileOf(n, !!B);
+        if (B) writeBlob('boards', f, JSON.stringify(boardFile(B)));
+        else if (f && !s.left.has(n)) { s.files.delete('boards/' + f); s.bfiles.delete(f); }   // renamed, or its adding undone: no board has this name (BRD-32)
+      }
       d.boards.clear();
       for (const n of d.tpls) { const T = S.templates.get(n); if (T) writeBlob('templates', slug(T.name) + '.json', JSON.stringify(boardFile(T))); }
       d.tpls.clear();
@@ -269,7 +274,7 @@ function showMemBanner() {
   if (s.conflict) return;
   if (s.bad.length) { showDamaged(); return; }
   if (s.mode === 'memory') {
-    const acts = [[t(window.showSaveFilePicker ? 'mSaveTo' : 'mDownload'), saveToZip], [t('mExport'), exportBundle]];
+    const acts = [[t(window.showSaveFilePicker ? 'mSaveTo' : 'mDownload'), saveToZip]];
     showBanner(s.draft === 1 ? t('draftNoImg') : s.draft ? t('errSave', t('draftNone')) : t('memBanner'), acts);
   } else if (onDisk() && !s.handle && s.unsent) {   // said once, not at every save
     const bn = $('#banner'), k = 'dl' + s.draft;
@@ -336,7 +341,7 @@ function loadShow(cfg, text, inkF) {
   for (const n of S.templates.keys()) if (!S.cfg.templates.includes(n)) S.cfg.templates.push(n);
   S.cfg.templates = S.cfg.templates.filter(n => S.templates.has(n));
   applyPaper();
-  showOff();
+  setPhase('write');   // a show being replaced passes through Write (setPhase)
   S.blocks = []; S.byId = new Map(); S.groups = []; S.nextId = 1; S.hist = []; S.redo = []; S.meas = new Map();
   S.sel = null; S.findAt = null; S.cueFilter = null;
   for (const E of S.els) E.sp.remove();
@@ -404,6 +409,8 @@ async function loadStore(handle) {
       const j = bj.get(from.get(n));
       if (j && Array.isArray(j.strokes)) { j.imageData = null; S.boards.set(n, mkBoard(n, j)); }
     }
+    s.left = new Map();
+    for (const [f, j] of bj) if (!held.has(f) && typeof j.name === 'string' && j.name && !bn.includes(j.name)) s.left.set(j.name, j);
     s.gone = [];
     for (const n of (cfg && Array.isArray(cfg.templates) ? cfg.templates : [])) {
       if (typeof n !== 'string' || !n) continue;
@@ -419,7 +426,7 @@ async function loadStore(handle) {
     for (const key of imgs) { const blob = s.files.get(key); if (blob) setURL(key, blob); }
     loadShow(cfg, text || '', ink);
     if (handle) idbSet('dir', handle);
-    if (text == null && !relNewer(S.cfg) && !s.bad.includes('script.md')) openTextDialog(true);   // the box would take the place of the warning; a script set aside is not a show without a script
+    if (text == null && !relNewer(S.cfg) && !s.bad.includes('script.md')) writeFresh();   // not over the warning of a newer release; a script set aside is not a show without a script
   } catch (e) { console.error(e); toast(t('errOpen', (e && e.message) || '')); resetStore(); showStart(); return false; }
   return true;
 }
@@ -469,13 +476,6 @@ async function fullBundle() {
     if (db && db.image && !db.imageData) { try { const f = readFile(db.image, 'boards'); if (f) db.imageData = await imgData(f, db.image); } catch (e) { /* skip */ } }
   }
   return b;
-}
-async function exportBundle() {
-  const b = await fullBundle();
-  const d = new Date(), p = n => String(n).padStart(2, '0');
-  const stamp = d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
-  download(slug(titleOf() || S.store.name || 'show') + '-' + stamp + '.promptbook.json', new Blob([JSON.stringify(b)], { type: 'application/json' }));
-  toast(t('exported'));
 }
 function importBundle() {
   const fp = $('#filePick'); fp.accept = '.json,application/json'; fp.value = '';
@@ -785,16 +785,6 @@ function openDlg(title, build, narrow) {
   return close;
 }
 function dlgBtn(foot, label, cls, fn) { const b = h('button', 'btn' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = fn; foot.appendChild(b); return b; }
-function openTextDialog(first) {
-  openDlg(first ? t('pasteTitle') : t('textTitle'), (body, foot, close) => {
-    body.appendChild(h('pre', 'fmt', t('fmtHelp')));
-    const ta = h('textarea', 'big'); ta.spellcheck = false; ta.value = S.blocks.length ? serialize() : '';
-    body.appendChild(ta);
-    dlgBtn(foot, t('cancel'), '', close);
-    dlgBtn(foot, t('save'), 'pri', () => { const v = ta.value; close(); commitText(v); desk.focus(); });
-    setTimeout(() => ta.focus(), 0);
-  });
-}
 function openSettings() {
   openDlg(t('setTitle'), (body, foot, close) => {
     body.classList.add('form');
@@ -810,7 +800,6 @@ function openSettings() {
     const sw = sn('wpm'), ss = sn('standby'), sg = sn('warning');
     let times = S.cfg.show.times;
     const fg = h('button', 'btn sm', t('shForget', Object.keys(times).length)); fg.type = 'button'; fg.onclick = () => { times = {}; fg.disabled = true; };
-    const tb = h('button', 'btn sm', t('tplManage') + ' (' + S.templates.size + ')'); tb.type = 'button'; tb.onclick = () => { close(); enterTemplates(); };
     body.classList.add('set');
     const nav = h('nav', 'snav'), pane = h('div', 'spane'), secs = [];
     body.append(nav, pane);
@@ -834,7 +823,7 @@ function openSettings() {
     S.cfg.departments.forEach(addRow);
     const ab = h('button', 'btn sm', t('addDept')); ab.type = 'button'; ab.onclick = () => addRow({ code: '', name: '', colour: '#2a9d8f' });
     sec(t('deptsL'), t('deptsHint'), list, ab, h('p', 'hint', t('deptHint')));
-    sec(t('secBoards'), '', h('label', null, t('templates')), tb, h('label', null, t('tplFade')), fs2, h('label', null, t('gridL')), gs);
+    sec(t('secBoards'), '', h('label', null, t('tplFade')), fs2, h('label', null, t('gridL')), gs);
     sec(t('secUi'), t('secUiHint'), h('label', null, t('langL')), ls);
     pick(secs[0][1]);
     dlgBtn(foot, t('cancel'), '', close);
@@ -931,19 +920,15 @@ function setZoom(f) {
 function buildMenu() {
   const m = $('#menu'); m.textContent = '';
   const add = (label, fn, off) => { const b = h('button', null, label); b.type = 'button'; b.disabled = !!off; b.onclick = () => { m.hidden = true; fn(); }; m.appendChild(b); };
-  const fs = !!window.showOpenFilePicker;
-  add(t('mText'), () => openTextDialog(false), !S.loaded);
+  /* only what has no button of its own (UI-15): the text is Write, the guide and the shortcuts are in the corner */
   add(t('mSettings'), openSettings, !S.loaded);
   add(t('mTemplates'), () => { if (S.mode === 'templates') exitTemplates(); else enterTemplates(); }, !S.loaded);
   add(t('mHistory'), openHistory, !S.loaded);
   add(t('mCast'), openCast, !S.loaded);
-  add(t('mExport'), exportBundle, !S.loaded);
   add(t('mImport'), importBundle);
-  add(t('guide'), openGuide);
-  add(t('keys'), openKeys);
   add(t(window.showSaveFilePicker ? 'mSaveTo' : 'mDownload'), saveToZip, !S.loaded);
   add(t('mOpen'), openShow);
-  add(t('mClose'), async () => { await saveNow(); S.loaded = false; showOff(); showStart(); }, !S.loaded);   // closed first, so that Write is not what the browser remembers
+  add(t('mClose'), async () => { await saveNow(); S.loaded = false; setPhase('write'); showStart(); }, !S.loaded);   // closed first, so that Write is not what the browser remembers
 }
 function bindUI() {
   const pens = $('#pens');
@@ -1070,7 +1055,7 @@ function drawGuide() {
 }
 const focusFind = () => { $('#search').focus(); $('#search').select(); };
 const press = id => () => $(id).click();
-/* the keys of Write and Rehearse alike: the view, the panels, the phases */
+/* the keys of Rehearse; Write takes a few of them (WRITEKEYS), Show those that change nothing (SHOWKEYS) */
 const KEYMAP = {
   b: press('#bFacing'), c: press('#bCues'), i: press('#bInk'), n: press('#bNight'), l: press('#bList'),
   w: () => setPhase('write'), r: () => setPhase('rehearse'), s: () => setPhase('show'),
@@ -1135,7 +1120,7 @@ document.addEventListener('paste', e => {
   if (!it) return;
   e.preventDefault();
   const f = it.getAsFile(), init = { image: null, imageData: null, h: 750, base: null };
-  const selB = S.sel && S.byId.get(S.sel.id);
+  const selB = S.phase === 'write' ? writeBlockAt($('#wtext').selectionStart) : S.sel && S.byId.get(S.sel.id);   // Write has no page in sight: the block of the cursor
   if (pageFull(selB ? pageIndexOf(lastOfGroup(selB))[0] : currentPage())) return;
   const B = selB ? addBoardAfter(selB, init) : addBoardOnPage(currentPage(), init);
   setBoardImage(B, f); toast(t('pastedImg'));
@@ -1178,7 +1163,7 @@ async function showStart() {
   const dr = loadDraft();
   if (dr) add(t('contDraft', new Date(dr.when).toLocaleString()), () => loadBundle(dr));
   add(t('trySample'), () => startMemory(SAMPLE, { title: 'Il molo' }));
-  add(t('pasteNew'), () => { startMemory('', {}); openTextDialog(true); });
+  add(t('pasteNew'), () => { startMemory('', {}); writeFresh(); });
   add(t('importBk'), importBundle);
   card.appendChild(h('p', fs ? '' : 'warn', fs ? t('startHint') : t('noFs')));
   const lg = h('p'); const lb = h('button', 'btn sm', LANG === 'it' ? 'English' : 'Italiano'); lb.type = 'button';
@@ -1198,6 +1183,6 @@ async function init() {
   showStart();
 }
 window.PB = { S, VERSION, setPhase, showLocked, parseScript, analyze, stripTokens, serialize, commitText, openZipFile, saveToZip, readZip, zipAside, buildZip, startMemory, loadBundle, saveNow, bundle, inkFile, collectCues, reviewData, parseMeta, castCheck, fullName, relayout, renderAll, jumpTo, enterTemplates, exitTemplates, t,
-  showOn, showOff, showLeave, showNow, showSet, showPlay, showHere, showCalls, showTick, showBack, showMeasured, showSeg, showTl, showT, showP, showClock, showStats, showTempo, showMode, showSince,
+  showLeave, showNow, showSet, showPlay, showHere, showCalls, showTick, showBack, showMeasured, showSeg, showTl, showT, showP, showClock, showStats, showTempo, showMode, showSince,
   openHistory, openDiff, histSave, histVariant, histSwitch, histRestore, histState, unlockPages, parseBlocks, diffBlocks, diffFor, doPrint, textMoveBlocks, castPack, castHTML, openCast };
 init();

@@ -42,9 +42,9 @@ Nothing was lost. Before going back, the tool saved what you had as a revision n
 A restore is all or nothing. To get back a single speech you cut last week:
 
 1. **Restore** the old revision.
-2. Double-tap the speech, select its text, copy. Esc.
+2. In **Write**, find the speech, select its text, copy.
 3. **☰** → **History…** → **Restore** "Before going to “…”".
-4. Double-tap the speech before the place, paste the old one on a new line, Ctrl+Enter.
+4. In **Write**, paste the old speech on a new line where it belongs.
 
 ## If something is off
 
